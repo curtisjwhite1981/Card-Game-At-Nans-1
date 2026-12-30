@@ -1,0 +1,14 @@
+{
+  "name": "04-card-game-at-nans",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A Newfoundland kitchen-table card game app foundation",
+  "scripts": {
+    "dev": "node scripts/server.mjs",
+    "start": "node scripts/server.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

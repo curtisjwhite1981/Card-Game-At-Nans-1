@@ -31,3 +31,7 @@ This project is an installable Progressive Web App (PWA) with `manifest`, SVG/PN
 
 - **Replacement-stock shortage**: Before starting a digital deal, players must explicitly choose between capping discards at 4, recycling eligible earlier discards when stock runs dry, or capping draws to remaining stock with no reshuffle.
 - **Serious-error penalties**: Consequences for uncorrectable revoke, exposed high trump, wrong count during play, or unauthorized kitty inspection remain documented for table agreement.
+
+## Earlier repository work
+
+This is the active AI Studio repository. The earlier six-game rules and score-pad app is preserved unchanged in [previous-app/](previous-app/), alongside the newer React app. It has not yet been ported into the React screens. Original build prompts and rules are in [docs/](docs/); complete history and the pending pull-request record are backed up under [docs/migration/](docs/migration/). See [MIGRATION.md](MIGRATION.md) for locations and restore instructions.

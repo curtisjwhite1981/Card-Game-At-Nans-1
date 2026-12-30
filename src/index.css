@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+:root {
+  --nan-cream: #f6efe2;
+  --nan-parchment: #fcf8ee;
+  --nan-paper: #fffdf8;
+  --nan-walnut: #3b261b;
+  --nan-walnut-deep: #241711;
+  --nan-honey: #c79a5c;
+  --nan-forest: #1b3b2b;
+  --nan-forest-light: #28523d;
+  --nan-amber: #c8862b;
+  --nan-red: #9f2a22;
+  --nan-ink: #241913;
+  --nan-muted: #5d4a3c;
+  --nan-border: rgba(59, 38, 27, 0.16);
+  --nan-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --nan-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --nan-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--nan-font-body);
+    background-color: var(--nan-cream);
+    color: var(--nan-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--nan-font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--nan-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid #c8862b;
+    outline-offset: 2px;
+  }
+}
+
+.gingham-accent {
+  background-image:
+    linear-gradient(90deg, rgba(159, 42, 34, 0.11) 50%, transparent 50%),
+    linear-gradient(rgba(159, 42, 34, 0.11) 50%, transparent 50%);
+  background-size: 16px 16px;
+}
+
+.gingham-border {
+  background-image:
+    linear-gradient(90deg, rgba(159, 42, 34, 0.34) 50%, rgba(252, 248, 238, 0.9) 50%),
+    linear-gradient(rgba(159, 42, 34, 0.34) 50%, rgba(252, 248, 238, 0.9) 50%);
+  background-size: 12px 12px;
+  background-blend-mode: multiply;
+}
+
+.beadboard-surface {
+  background-color: #f6efe2;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 39px,
+    rgba(59, 38, 27, 0.045) 39px,
+    rgba(59, 38, 27, 0.045) 40px
+  );
+}
+
+.card-back-pattern {
+  background-color: #1b3b2b;
+  background-image:
+    radial-gradient(rgba(216, 182, 122, 0.24) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%);
+  background-position: 0 0, 0 0, 8px 0;
+  background-size: 16px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-pb {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}

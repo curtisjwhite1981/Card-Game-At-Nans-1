@@ -1,0 +1,8 @@
+{
+  "name": "04 Card Game At Nans",
+  "description": "A warm, offline-ready Newfoundland kitchen table card-game collection featuring Auction 120s, house rules, manual score pad, and rule archives.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

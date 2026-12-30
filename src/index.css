@@ -104,3 +104,40 @@
 .safe-pb {
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
+
+/* One playing surface: keep the table and hand visible independently. */
+.family-screen { height: 100dvh; overflow: hidden; }
+.family-screen > header, .family-screen > header + div { flex-shrink: 0; }
+.family-main { min-height: 0; overflow: auto; }
+.family-main-inner { display: flex; flex-direction: column; min-height: 100%; }
+.family-screen .family-main-inner { height: 100%; }
+.family-board { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.family-playing-grid { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) minmax(0,1fr); gap: 8px; flex: 1; min-height: 0; }
+.family-table-pane { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.family-hand-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.family-hand-pane > :not(.family-hand-cards) { flex-shrink: 0; }
+.family-hand-cards { flex: 0 0 auto; overflow-x: auto; overscroll-behavior-x: contain; }
+.family-collection-pane { min-width: 0; }
+.family-screen .family-board { min-height: 470px; }
+.family-screen .family-table-pane { display: flex; flex-direction: column; }
+.family-screen .family-table-pane > :not(.family-collection-pane) { flex-shrink: 0; }
+.family-screen .family-collection-pane { overflow-y: auto; min-height: 70px; flex: 1; overscroll-behavior: contain; }
+@media (min-width: 850px) and (orientation: landscape) {
+  .family-playing-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
+  .family-screen .family-board { min-height: 345px; }
+  .family-screen .family-hand-cards { flex: 1 0 100px; min-height: 100px; flex-wrap: wrap; align-content: flex-start; overflow-y: auto; overflow-x: hidden; }
+}
+.family-screen { min-height: 0; }
+.family-main-inner > :first-child { flex-shrink: 0; }
+@media (min-width: 850px) and (orientation: landscape) {
+  .auction-live-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  .auction-live-layout .auction-table-pane, .auction-live-layout .auction-hand-pane { min-width: 0; }
+  .auction-live-layout .auction-hand-pane { border: 1px solid #d8b67a55; background: #1a110c65; border-radius: 12px; padding: 10px; }
+}
+@media (max-width: 600px) {
+  .family-playing-grid { grid-template-rows: minmax(0, 0.9fr) minmax(0,1.1fr); }
+  .family-hand-pane > * { order: 3; }
+  .family-hand-pane > .family-hand-heading { order: 0; }
+  .family-hand-pane > .family-hand-score { order: 1; }
+  .family-hand-pane > .family-hand-cards { order: 2; }
+}

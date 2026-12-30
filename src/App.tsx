@@ -302,7 +302,7 @@ export default function App() {
   }, [hasLiveGame, openFreshSetup]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6EFE2] text-[#241913]">
+    <div className={'min-h-screen flex flex-col bg-[#F6EFE2] text-[#241913] '+(route.view==='game-rules-missing'&&!feedbackOpen?'family-screen':'')}>
       <Header
         route={route}
         lastGameId={lastGameId}
@@ -310,7 +310,7 @@ export default function App() {
         onReturnGame={()=>lastGameId&&handleOpenGame(lastGameId)}
       />
 
-      {currentGameId && <div className="max-w-7xl w-full mx-auto px-4 pt-3 flex flex-wrap justify-end gap-2">{currentGameId==='auction-120s'&&<><button type="button" onClick={()=>setRoute({view:'rules'})} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]">120s rules</button><button type="button" onClick={()=>setRoute({view:'house-rules'})} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]">120s house rules</button><button type="button" onClick={()=>setRoute({view:'settings'})} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]">Player names</button></>}<button type="button" onClick={()=>setFeedbackOpen(v=>!v)} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]" aria-expanded={feedbackOpen}>{feedbackOpen?'Close feedback':'Leave game feedback'}</button></div>}
+      {currentGameId==='auction-120s' && <div className="max-w-7xl w-full mx-auto px-4 pt-3 flex flex-wrap justify-end gap-2">{currentGameId==='auction-120s'&&<><button type="button" onClick={()=>setRoute({view:'rules'})} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]">120s rules</button><button type="button" onClick={()=>setRoute({view:'house-rules'})} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]">120s house rules</button><button type="button" onClick={()=>setRoute({view:'settings'})} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]">Player names</button></>}<button type="button" onClick={()=>setFeedbackOpen(v=>!v)} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]" aria-expanded={feedbackOpen}>{feedbackOpen?'Close feedback':'Leave game feedback'}</button></div>}
       {currentGameId && feedbackOpen && <FeedbackPanel key={currentGameId} gameId={currentGameId} onClose={()=>setFeedbackOpen(false)}/>}
       {confirmResetModal && (
         <div
@@ -373,7 +373,7 @@ export default function App() {
       )}
 
       {route.view === 'game-rules-missing' && (
-        <FamilyGameView key={route.gameId} gameId={route.gameId as FamilyId} playerNames={playerNames} onOpenSettings={()=>setRoute({view:'settings'})}
+        <FamilyGameView key={route.gameId} gameId={route.gameId as FamilyId} playerNames={playerNames} onOpenSettings={()=>setRoute({view:'settings'})} feedbackOpen={feedbackOpen} onToggleFeedback={()=>setFeedbackOpen(v=>!v)}
           onBackHome={() => setRoute({ view: 'home' })} />
       )}
 

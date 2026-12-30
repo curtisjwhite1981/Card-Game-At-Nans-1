@@ -573,6 +573,8 @@ export const AuctionTableView: React.FC<AuctionTableViewProps> = ({
           </div>
         )}
 
+        <div className={game.phase==='playing'||game.phase==='hand_collection'?'auction-live-layout':''}>
+        <div className="auction-table-pane">
         {/* Partner seat (North) */}
         <div className="flex flex-col items-center gap-1.5 py-1">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#FCF8EE] drop-shadow">
@@ -952,6 +954,8 @@ export const AuctionTableView: React.FC<AuctionTableViewProps> = ({
           </div>
         </div>
 
+        </div>
+        <div className="auction-hand-pane">
         {/* Illegal choice / inline feedback banner */}
         {feedback && (
           <div
@@ -1006,6 +1010,8 @@ export const AuctionTableView: React.FC<AuctionTableViewProps> = ({
             })}
           </div>
         </section>
+        </div>
+        </div>
       </div>
     </main>
   );

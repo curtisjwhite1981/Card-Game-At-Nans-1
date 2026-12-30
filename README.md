@@ -56,3 +56,5 @@ This is the active AI Studio repository. The earlier six-game rules and score-pa
 ## Table playtest preferences
 
 All games offer automatic hand organization (rank or suit, plus trump in trick games) and manual left/right arrangement. Player names are editable in Settings; new defaults are You, Marg, Alan and Player 4. Game rules are reached from each game, and Return to game resumes the most recently opened table. Bitch displays public collections as face-up cards, clear draw/meld/discard prompts, and collected minus held points including negative hand and cumulative totals.
+
+The playing table and hand now share a responsive layout: on landscape tablets the two are side by side; in portrait the hand is below a separately scrollable playing table. Bitch keeps the latest visible collection play beside the stock and discard, and family computer players take 1.1 seconds per action.

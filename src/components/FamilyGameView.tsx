@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import { RotateCcw, BookOpen } from 'lucide-react';
-import { Action, Card, FamilyId, FamilyState, newFamilyGame, applyFamilyAction, botAction, legalPlay, canMeld, canPile, scatValue, isWild, bitchValue, bitchScore } from '../game/familyEngine';
+import { useEffect, useState } from 'react';
+import { RotateCcw, BookOpen, Undo2 } from 'lucide-react';
+import { Action, Card, FamilyId,  botAction, legalPlay, canMeld, canPile, scatValue, isWild, bitchValue, bitchScore } from '../game/familyEngine';
 import { SUIT_ORDER, SUIT_META, PlayingCard, Suit } from '../game/types';
 import { getGameById } from '../game/registry';
 import { PlayingCardView, CardBack } from './PlayingCard';
 import familyRules from '../game/family-rules.json';
 import { safeReadJSON, safeWriteJSON } from '../game/storage';
 import { HandOrderControls,useHandOrganizer } from './HandOrganizer';
+import { advanceFamilySession, newFamilySession, restoreFamilySession, saveFamilySession, undoFamilyMove } from '../game/familySession';
 import { PlayerNames } from '../game/playerNames';
 import { sortHandForDisplay } from '../game/auction120s/cards';
 
@@ -20,7 +21,8 @@ function CardFace({card,selected,onClick,legal=true,trump,small=false,hand=false
 }
 export function FamilyGameView({gameId,playerNames,onOpenSettings,feedbackOpen,onToggleFeedback}:{gameId:FamilyId;onBackHome:()=>void;playerNames:PlayerNames;onOpenSettings:()=>void;feedbackOpen:boolean;onToggleFeedback:()=>void}){
  const key='nans.family.'+gameId+'.v1';
- const [s,setS]=useState<FamilyState>(()=>safeReadJSON<FamilyState>(key,newFamilyGame(gameId,playerNames),(v):v is FamilyState=>!!v&&typeof v==='object'&&(v as FamilyState).game===gameId&&Array.isArray((v as FamilyState).hands)&&(v as FamilyState).hands.length===4).value);
+ const [session,setSession]=useState(()=>restoreFamilySession(safeReadJSON<unknown>(key,null).value,gameId,playerNames));
+ const {state:s,lastLay}=session;
  const name=(p:number)=>playerNames[p];
  const organizer=useHandOrganizer(s.hands[0],gameId+'-0',gameId==='bitch'?'rank':gameId==='45s'?'trump':'suit',gameId==='45s'?(cards=>sortHandForDisplay(cards as PlayingCard[],s.trump,false)):undefined);
  const [chosen,setChosen]=useState<string[]>([]);
@@ -30,27 +32,17 @@ export function FamilyGameView({gameId,playerNames,onOpenSettings,feedbackOpen,o
  const [showRules,setShowRules]=useState(false);
  const [reset,setReset]=useState(false);
  const [showOrganizer,setShowOrganizer]=useState(false);
- const previous=useRef(s);
- const [lastLay,setLastLay]=useState<{seat:number;cards:Card[]}|null>(null);
- useEffect(()=>{
-  const old=previous.current;previous.current=s;
-  if(old===s||s.game!=='bitch')return;
-  if(old.round!==s.round||old.melds.flat().length>s.melds.flat().length){setLastLay(null);return;}
-  for(let seat=0;seat<4;seat++){
-   const oldIds=new Set(old.melds[seat].flatMap(m=>m.cards.map(c=>c.id)));
-   const added=s.melds[seat].flatMap(m=>m.cards).filter(c=>!oldIds.has(c.id));
-   if(added.length){setLastLay({seat,cards:added});break;}
-  }
- },[s]);
  const human=s.turn===0&&s.phase==='play';
  const crazy=gameId==='crazy-8s'||gameId==='crazy-8-countdowns';
  const count=gameId==='crazy-8-countdowns',scat=gameId==='scat',bitch=gameId==='bitch',forty=gameId==='45s';
  const rule=familyRules[gameId];
  const entry=getGameById(gameId);
- useEffect(()=>{safeWriteJSON(key,s);},[key,s]);
- useEffect(()=>{setS(old=>old.playerNames?.join('|')===playerNames.join('|')?old:{...old,playerNames});},[playerNames.join('|')]);
- useEffect(()=>{if(showRules||feedbackOpen||reset||s.phase!=='play'||s.turn===0)return;const t=window.setTimeout(()=>setS(old=>old===s?applyFamilyAction(old,botAction(old)):old),1100);return()=>window.clearTimeout(t);},[s,showRules,feedbackOpen,reset]);
- function act(a:Action){const ns=applyFamilyAction(s,a);if(ns===s){setError('That move is not allowed right now. Check the active rule or choose another card.');return;}setS(ns);setError('');setChosen([]);setSuitChoice(null);setCalled(false);}
+ useEffect(()=>{safeWriteJSON(key,saveFamilySession(session));},[key,session]);
+ useEffect(()=>{setSession(old=>old.state.playerNames?.join('|')===playerNames.join('|')?old:{...old,state:{...old.state,playerNames}});},[playerNames.join('|')]);
+ useEffect(()=>{if(showRules||feedbackOpen||reset||s.phase!=='play'||s.turn===0)return;const t=window.setTimeout(()=>setSession(old=>old===session?advanceFamilySession(old,botAction(old.state),'bot'):old),1100);return()=>window.clearTimeout(t);},[session,showRules,feedbackOpen,reset]);
+ function clearSelection(){setChosen([]);setSuitChoice(null);setCalled(false);setError('');}
+ function act(a:Action){const ns=advanceFamilySession(session,a,'human');if(ns===session){setError('That move is not allowed right now. Check the active rule or choose another card.');return;}setSession(ns);clearSelection();}
+ function undo(){if(!session.history.length)return;setSession(undoFamilyMove(session));clearSelection();}
  function choose(c:Card){if(!human)return;if(crazy||forty){if(!legalPlay(s,0,c)){setError('That card cannot be played on this turn.');return;}if(crazy&&isWild(s,0,c)){setSuitChoice(c.id);return;}act({type:'play',id:c.id,called});}else if(scat){if(s.drawn)act({type:'discard',id:c.id});}else if(bitch&&s.drawn){setChosen(prev=>prev.includes(c.id)?prev.filter(x=>x!==c.id):[...prev,c.id]);setError('');}}
  const top=s.discards.at(-1);
  const instruction=s.phase!=='play'?'Review the result before continuing.':!human?'Computer player is thinking…':crazy?(s.penalty?'Stack another 2 or pick up '+s.penalty+' cards.':'Match the active suit or rank, play your wild, or draw.'):forty?'Select a legal card. Trump and the lead suit are enforced.':scat?(s.drawn?'Select one card to discard.':'Draw from the stock or discard pile, or knock.'):s.drawn?'Select cards to lay as a set, or select one to discard.':'Draw a card or take the discard pile if eligible.';
@@ -58,7 +50,7 @@ export function FamilyGameView({gameId,playerNames,onOpenSettings,feedbackOpen,o
   <div className="family-main-inner max-w-7xl w-full mx-auto px-2 sm:px-4">
    <div className="flex flex-wrap items-center justify-between gap-2 mb-2"><h1 className="font-display text-xl sm:text-2xl font-bold">{entry.name}</h1><div className="flex flex-wrap gap-2"><button className={secondary} onClick={()=>setShowRules(v=>!v)}><BookOpen className="inline w-4 h-4 mr-1"/> {showRules?'Return to game':'House rules'}</button><button className={secondary} onClick={onOpenSettings}>Player names</button><button className={secondary} aria-expanded={feedbackOpen} onClick={onToggleFeedback}>{feedbackOpen?'Close feedback':'Feedback'}</button><button className={secondary} onClick={()=>setReset(true)}><RotateCcw className="inline w-4 h-4 mr-1"/> New game</button></div></div>
    {showRules&&<section className="rounded-xl bg-[#FFFDF8] border border-[#3B261B]/20 p-4 mb-4"><h2 className="font-display text-xl mb-2">Current family rules</h2><pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed max-h-[55vh] overflow-auto">{rule.text}</pre><p className="mt-3 text-xs text-[#5D4A3C]">Playtest defaults for {entry.name}: {defaults[gameId]}</p></section>}
-   {reset&&<div role="alert" className="bg-[#FFFDF8] border border-[#9F2A22] rounded-lg p-3 my-3 flex flex-wrap items-center gap-2"><span>Clear this game's saved match?</span><button className={btn} onClick={()=>{setS(newFamilyGame(gameId,playerNames));setReset(false);setLastLay(null);setChosen([]);setSuitChoice(null);setCalled(false);setError('');}}>Start fresh</button><button className={secondary} onClick={()=>setReset(false)}>Cancel</button></div>}
+   {reset&&<div role="alert" className="bg-[#FFFDF8] border border-[#9F2A22] rounded-lg p-3 my-3 flex flex-wrap items-center gap-2"><span>Clear this game's saved match?</span><button className={btn} onClick={()=>{setSession(newFamilySession(gameId,playerNames));setReset(false);clearSelection();}}>Start fresh</button><button className={secondary} onClick={()=>setReset(false)}>Cancel</button></div>}
    <div className="family-board rounded-xl border-2 border-[#A57843] bg-[#563922] p-2 sm:p-3 shadow-xl text-[#FCF8EE]" style={{backgroundImage:'linear-gradient(#3B261B44,#3B261B55),url(/src/assets/images/nans_table_wood_1798601100446.jpg)',backgroundSize:'cover'}}>
     <div className="flex flex-wrap justify-between items-center gap-2 pb-2 text-xs sm:text-sm"><span className="font-semibold">Hand {s.round} · Dealer: {name(s.dealer)}</span><span className="text-sm">{forty?name(0)+' & '+name(2)+': '+s.scores[0]+'  |  '+name(1)+' & '+name(3)+': '+s.scores[1]:count?'Race down to zero':scat?'5 marks = out (first gets one extra)':bitch?'Target: 2,000':'Lowest score wins · 100 limit'}</span></div>
     <div className="family-playing-grid">
@@ -96,10 +88,11 @@ export function FamilyGameView({gameId,playerNames,onOpenSettings,feedbackOpen,o
 
     </section>}
     </section>
-    <section className="family-hand-pane p-2 sm:p-3 rounded-xl bg-[#FCF8EE] text-[#241913]" aria-label="Your hand"><div className="family-hand-heading flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-lg font-bold">Your hand {scat&&!s.drawn?'· '+scatValue(s.hands[0]):count?'· Level '+s.levels[0]:''}</h2><p className="text-sm text-[#5D4A3C]">{human?'Your turn':s.phase==='play'?name(s.turn)+'’s turn':'Hand complete'}</p></div>
+    <section className="family-hand-pane p-2 sm:p-3 rounded-xl bg-[#FCF8EE] text-[#241913]" aria-label="Your hand"><div className="family-hand-heading flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-lg font-bold">Your hand {scat&&!s.drawn?'· '+scatValue(s.hands[0]):count?'· Level '+s.levels[0]:''}</h2><div className="flex items-center gap-2"><button type="button" className={secondary+' text-xs'} disabled={!session.history.length} onClick={undo} title="Undo your last move, including any computer replies"><Undo2 className="inline w-4 h-4 mr-1"/> Undo</button><p className="text-sm text-[#5D4A3C]">{human?'Your turn':s.phase==='play'?name(s.turn)+'’s turn':'Hand complete'}</p></div></div>
      {bitch&&<div className="family-hand-score mb-1"><div className="flex gap-2 flex-wrap text-sm font-medium"><span>Collected: {bitchScore(s,0).collected}</span><span>− In hand: {bitchScore(s,0).held}</span><span className={bitchScore(s,0).net<0?'font-bold text-[#9F2A22]':'font-bold'}>= {signed(bitchScore(s,0).net)}{s.phase==='play'?' if hand ended now':''}</span></div></div>}
      {human&&bitch?<section className="mb-2 rounded-lg border border-[#1B3B2B]/35 bg-[#E9EEDC] p-2"><h3 className="font-display text-sm font-bold">{s.drawn?'2. Lay cards or discard to finish':'1. Choose where to pick up cards'}</h3>
      <div className="flex flex-wrap gap-1 mt-1">{!s.drawn?<><button className={btn} onClick={()=>act({type:'draw'})}>Pick from deck</button><button className={secondary} disabled={!canPile(s,0)} onClick={()=>act({type:'pile'})}>Take the pile</button></>:<><button className={btn} disabled={!canMeld(s,0,chosen)} onClick={()=>act({type:'meld',ids:chosen})}>Lay to collection ({chosen.length})</button><button className={secondary} disabled={chosen.length!==1} onClick={()=>act({type:'discard',id:chosen[0]})}>Discard · End turn</button></>}</div>
+     {s.drawn&&chosen.length>0&&!canMeld(s,0,chosen)&&<p className="text-xs mt-1 text-[#5D4A3C]">{!s.opened[0]?'Open with at least three natural matching cards.':'Select matching ranks, using any number of 2s as wild cards to make a set of at least three; or add to an existing set.'}</p>}
      {!s.drawn&&!canPile(s,0)&&<p className="text-xs mt-2 text-[#5D4A3C]">{!s.opened[0]?'Lay a natural set first to open your collection.':s.discards.length<3?'The draft rule requires at least three cards in the pile.':'You need two matching natural cards for the top discard, and no matching set already laid.'}</p>}
      </section>:<p className="text-sm mt-1 mb-3">{instruction}</p>}
      <button type="button" className="text-xs font-semibold underline self-start min-h-8" onClick={()=>setShowOrganizer(v=>!v)} aria-expanded={showOrganizer}>{showOrganizer?'Hide hand organizer':'Organize hand'}</button>
@@ -113,7 +106,7 @@ export function FamilyGameView({gameId,playerNames,onOpenSettings,feedbackOpen,o
 
      </div>}
      {s.phase==='round-end'&&<button className={btn+' mt-4'} onClick={()=>act({type:'next'})}>Deal next hand</button>}
-     {s.phase==='game-over'&&<button className={btn+' mt-4'} onClick={()=>{setS(newFamilyGame(gameId,playerNames));setLastLay(null);setChosen([]);setSuitChoice(null);setError('');setCalled(false);}}>Play again</button>}
+     {s.phase==='game-over'&&<button className={btn+' mt-4'} onClick={()=>{setSession(newFamilySession(gameId,playerNames));clearSelection();}}>Play again</button>}
     </section>
     </div>
    </div>

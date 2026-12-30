@@ -91,7 +91,8 @@ function meldChoice(s:FamilyState,p:number,ids:string[]):{rank:Card['rank'];card
  const existing=s.melds[p].find(m=>m.rank===rank);
  if(!s.opened[p])return cs.length>=3&&cs.every(c=>c.rank===cs[0].rank)&&cs[0].rank!=='2'?{rank,cards:cs}:null;
  if(existing)return {rank,cards:cs,existing};
- if(cs.length>=3&&(natural.length>=2||cs.every(c=>c.rank==='2')))return {rank,cards:cs};
+ // Once opened, any number of 2s can stand in for matching cards.
+ if(cs.length>=3)return {rank,cards:cs};
  return null;
 }
 export function canMeld(s:FamilyState,p:number,ids:string[]){return s.game==='bitch'&&s.drawn&&!!meldChoice(s,p,ids);}
@@ -145,7 +146,7 @@ export function botAction(s:FamilyState):Action{
  }
  if(!s.drawn)return {type:canPile(s,p)?'pile':'draw'};
  for(const r of [...ranks,'Joker'] as Card['rank'][]){const group=h.filter(c=>c.rank===r);if(canMeld(s,p,group.map(c=>c.id)))return{type:'meld',ids:group.map(c=>c.id)};}
- if(s.opened[p]){for(const r of ranks){if(r==='2')continue;const same=h.filter(c=>c.rank===r),twos=h.filter(c=>c.rank==='2');if(same.length>=2&&twos.length&&canMeld(s,p,[...same,...twos.slice(0,1)].map(c=>c.id)))return {type:'meld',ids:[...same,...twos.slice(0,1)].map(c=>c.id)};}}
+ if(s.opened[p]){for(const r of ranks){if(r==='2')continue;const same=h.filter(c=>c.rank===r),twos=h.filter(c=>c.rank==='2');const needed=Math.max(1,3-same.length);const mixed=[...same,...twos.slice(0,needed)];if(same.length>=1&&twos.length>=needed&&canMeld(s,p,mixed.map(c=>c.id)))return {type:'meld',ids:mixed.map(c=>c.id)};}}
  const discard=[...h].sort((a,b)=>{const strength=(c:Card)=>h.filter(x=>x.rank===c.rank).length*100+(c.rank==='2'||c.rank==='Joker'?200:0)+bitchValue(c);return strength(a)-strength(b);})[0];return{type:'discard',id:discard?.id};
 }
 export const isWild=wild;

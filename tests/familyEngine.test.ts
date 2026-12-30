@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { newFamilyGame, botAction, applyFamilyAction, scatValue, bitchValue, bitchScore, legalPlay, canMeld, Card, FamilyId } from '../src/game/familyEngine';
 import { arrangeHand, moveHandCard } from '../src/game/handOrder';
-import { normalizePlayerNames, DEFAULT_PLAYER_NAMES } from '../src/game/playerNames';
+import { normalizePlayerNames, DEFAULT_PLAYER_NAMES, PLAYER_NAME_OPTIONS } from '../src/game/playerNames';
 const c=(id:string,rank:Card['rank'],suit:Card['suit']='spades'):Card=>({id,rank,suit});
 assert.equal(scatValue([c('1','3'),c('2','3','hearts'),c('3','3','clubs')]),30.5);
 assert.equal(scatValue([c('1','A'),c('2','K'),c('3','Q')]),31);
@@ -30,6 +30,8 @@ assert.deepEqual(arrangeHand(hand,{mode:'rank',ids:[]}).map(c=>c.rank),['A','3',
 assert.deepEqual(arrangeHand(hand,{mode:'manual',ids:['d','b','a']}).map(c=>c.id),['d','b','a','c']);
 assert.deepEqual(moveHandCard(['a','b','c'],'b',-1),['b','a','c']);
 assert.deepEqual(normalizePlayerNames(undefined),DEFAULT_PLAYER_NAMES);
+assert(PLAYER_NAME_OPTIONS.includes('Nan'));assert(PLAYER_NAME_OPTIONS.includes('Pop'));
+assert.deepEqual(normalizePlayerNames(['You','Nan','Pop','Marg']),['You','Nan','Pop','Marg']);
 assert.deepEqual(normalizePlayerNames(['Curtis','Marg','Alan','Custom']),['Curtis','Marg','Alan','Custom']);
 let f=newFamilyGame('45s');assert.equal(f.hands.flat().length,20);assert.equal(f.stock.length,19);assert.equal(f.discards.length,1);
 assert.equal(newFamilyGame('bitch').hands.flat().length,52);

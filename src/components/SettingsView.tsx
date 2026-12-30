@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { BotDifficulty, PlayMode } from '../game/auction120s/types';
 import { PWAInstallButton } from './PWAInstallControl';
-import { DEFAULT_PLAYER_NAMES } from '../game/playerNames';
+import { DEFAULT_PLAYER_NAMES, PLAYER_NAME_OPTIONS } from '../game/playerNames';
 
 export interface AppSettings {
   soundEnabled: boolean;
@@ -102,11 +102,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             <section className="pt-3 border-t border-[#3B261B]/10">
               <div className="flex flex-wrap justify-between items-center mb-3 gap-2"><h3 className="font-display font-semibold text-lg">Player names</h3><button type="button" className="touch-target text-sm underline" onClick={()=>onUpdateSettings({...settings, playerNames:[...DEFAULT_PLAYER_NAMES]})}>Restore default names</button></div>
-              <p className="text-xs text-[#5D4A3C] mb-3">Names are used at every table. Enter your own name and customize each computer player.</p>
+              <p className="text-xs text-[#5D4A3C] mb-3">Names are used at every table. Choose a familiar name or enter your own.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {([0,1,2,3] as const).map(i=><label key={i} className="block"><span className="text-xs font-semibold">{i===0?'Your name':'Player '+(i+1)}</span>
-                  <input type="text" maxLength={40} value={settings.playerNames[i]} placeholder={DEFAULT_PLAYER_NAMES[i]} onChange={e=>{const names=[...settings.playerNames] as AppSettings['playerNames'];names[i]=e.target.value;onUpdateSettings({...settings,playerNames:names});}} className="touch-target mt-1 w-full rounded-lg border border-[#3B261B]/25 bg-[#FFFDF8] px-3 py-2 text-sm"/>
-                </label>)}
+                {([0,1,2,3] as const).map(i=>{
+                  const name=settings.playerNames[i];
+                  const preset=PLAYER_NAME_OPTIONS.some(option=>option===name);
+                  const changeName=(value:string)=>{const names=[...settings.playerNames] as AppSettings['playerNames'];names[i]=value;onUpdateSettings({...settings,playerNames:names});};
+                  const label=i===0?'Your name':'Player '+(i+1);
+                  return <div key={i}>
+                    <label className="block"><span className="text-xs font-semibold">{label}</span>
+                      <select value={preset?name:'__custom__'} onChange={e=>changeName(e.target.value==='__custom__'?'':e.target.value)} className="touch-target mt-1 w-full rounded-lg border border-[#3B261B]/25 bg-[#FFFDF8] px-3 py-2 text-sm">
+                        {PLAYER_NAME_OPTIONS.map(option=><option key={option} value={option}>{option}</option>)}
+                        <option value="__custom__">Custom name…</option>
+                      </select>
+                    </label>
+                    <input type="text" aria-label={label+' (editable)'} maxLength={40} value={name} placeholder="Or enter a custom name" onChange={e=>changeName(e.target.value)} className="touch-target mt-1 w-full rounded-lg border border-[#3B261B]/25 bg-[#FFFDF8] px-3 py-2 text-sm"/>
+                  </div>;
+                })}
               </div>
             </section>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">

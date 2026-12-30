@@ -4,10 +4,14 @@ import fs from 'fs';
 import path from 'path';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { feedbackMiddleware } from './server/feedback.ts';
+import { config as loadDotEnv } from 'dotenv';
+loadDotEnv({quiet:true});
 
 export default defineConfig(() => {
   return {
     plugins: [
+      {name: "family-feedback", configureServer(server) { server.middlewares.use((req,res,next)=>void feedbackMiddleware(req,res,next)); }, configurePreviewServer(server) { server.middlewares.use((req,res,next)=>void feedbackMiddleware(req,res,next)); }},
       react(),
       tailwindcss(),
       VitePWA({
@@ -128,6 +132,7 @@ export default defineConfig(() => {
       },
     },
     server: {
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.nans-feedback/**', '**/feedback-inbox/**'] },
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },

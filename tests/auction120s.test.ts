@@ -45,14 +45,14 @@ function test(name: string, fn: () => void) {
 
 console.log('Running 04 Card Game At Nans acceptance tests...\n');
 
-test('Registry lists all 6 games in exact order; only Auction 120s playable', () => {
+test('Registry lists all 6 games in exact order; all games playable', () => {
   assert.deepEqual(
     GAME_REGISTRY.map((g) => g.name),
     ['Auction 120s', 'Bitch', 'Crazy 8s', 'Crazy 8 Countdowns', 'Scat', '45s']
   );
   assert.equal(GAME_REGISTRY[0].status, 'playable');
   for (let i = 1; i < 6; i++) {
-    assert.equal(GAME_REGISTRY[i].status, 'collecting-rules');
+    assert.equal(GAME_REGISTRY[i].status, 'playable');
   }
 });
 

@@ -26,10 +26,10 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
     order: 2,
     name: 'Bitch',
     shortDescription:
-      'Waiting on the family’s rule sheet before we build the table. Do not assume it follows standard Hearts.',
-    status: 'collecting-rules',
-    deckSizeLabel: 'To be confirmed',
-    playersLabel: 'To be confirmed',
+      'Meld matching cards, collect the Queen of Spades and race to 2,000 points.',
+    status: 'playable',
+    deckSizeLabel: '108 cards',
+    playersLabel: '4 players',
     accentSuit: 'hearts',
     rulePrompts: [
       'How many players and which deck size (52 cards, trimmed deck, or jokers)?',
@@ -43,10 +43,10 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
     order: 3,
     name: 'Crazy 8s',
     shortDescription:
-      'Waiting on Nan’s house rules for eights, pickups, skips, reverses, and scoring.',
-    status: 'collecting-rules',
-    deckSizeLabel: 'To be confirmed',
-    playersLabel: 'To be confirmed',
+      'Match suit or rank, call your wild eights and keep your penalty score low.',
+    status: 'playable',
+    deckSizeLabel: '52 cards',
+    playersLabel: '4 players',
     accentSuit: 'diamonds',
     rulePrompts: [
       'How many cards are dealt to each player, and is one deck or two used?',
@@ -60,10 +60,10 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
     order: 4,
     name: 'Crazy 8 Countdowns',
     shortDescription:
-      'Waiting on the family’s countdown sequence, wild-card progression, and round rules.',
-    status: 'collecting-rules',
-    deckSizeLabel: 'To be confirmed',
-    playersLabel: 'To be confirmed',
+      'Count down from eight to one with personal wild cards, stacking twos and jack skips.',
+    status: 'playable',
+    deckSizeLabel: '52 cards',
+    playersLabel: '4 players',
     accentSuit: 'clubs',
     rulePrompts: [
       'What is the exact starting hand size and countdown sequence (for example 8 down to 1)?',
@@ -77,10 +77,10 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
     order: 5,
     name: 'Scat',
     shortDescription:
-      'Waiting on the family’s knock rules, scoring, lives, and 31 / three-of-a-kind rules.',
-    status: 'collecting-rules',
-    deckSizeLabel: 'To be confirmed',
-    playersLabel: 'To be confirmed',
+      'Build the best three-card hand, knock or roll, and avoid five marks.',
+    status: 'playable',
+    deckSizeLabel: '52 cards',
+    playersLabel: '4 players',
     accentSuit: 'hearts',
     rulePrompts: [
       'How many lives or chips (markers) does each player start with, and does losing one give a “free ride”?',
@@ -94,10 +94,10 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
     order: 6,
     name: '45s',
     shortDescription:
-      'Waiting on how your table distinguishes 45s from Auction 120s (deck, bidding, kitty, and points).',
-    status: 'collecting-rules',
-    deckSizeLabel: 'To be confirmed',
-    playersLabel: 'To be confirmed',
+      'Partnership tricks with a 40-card deck, turned trump and a target of 45.',
+    status: 'playable',
+    deckSizeLabel: '40 cards',
+    playersLabel: '4 players',
     accentSuit: 'spades',
     rulePrompts: [
       'Is this played with a full 52-card deck or the 40-card deck from Auction 120s?',

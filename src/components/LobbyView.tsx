@@ -66,9 +66,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 Pull up a chair
               </h1>
               <p className="mt-4 text-base sm:text-lg leading-relaxed text-[#EFE4CE] max-w-xl">
-                Six family games around a warm Newfoundland kitchen table. Auction 120s is ready to
-                play offline with computer partners or pass-and-play, alongside the real-card score
-                pad and house-rule notebooks for the other five games.
+                Six family games around a warm Newfoundland kitchen table. Play all six offline against computer opponents. Auction 120s also supports pass-and-play. Share one family rule correction or suggestion at a time from any game.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -158,8 +156,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               Games at the table
             </h2>
             <p className="mt-1.5 text-sm sm:text-base text-[#5D4A3C]">
-              Select a game below. Auction 120s is ready to play; the other five collect our family
-              rules before their engines are built.
+              Select any game to play. The five newer games are family playtests with provisional rules.
             </p>
           </div>
           <button
@@ -195,7 +192,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className={isPlayable ? 'text-[#1B3B2B] font-semibold' : 'text-[#5D4A3C]'}>
-                        {isPlayable ? 'Playable now' : 'Gathering rules'}
+                        {game.id === 'auction-120s' ? 'Playable now' : 'Family playtest'}
                       </span>
                     </div>
                     <span
@@ -227,7 +224,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                       isPlayable ? 'text-[#1B3B2B]' : 'text-[#3B261B]'
                     }`}
                   >
-                    {isPlayable ? (canResume ? 'Open table' : 'Set up') : 'Add rules'}
+                    {game.id === 'auction-120s' ? (canResume ? 'Open table' : 'Set up') : 'Play'}
                     <ArrowRight
                       className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"

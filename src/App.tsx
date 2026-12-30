@@ -35,7 +35,9 @@ import { AppRoute, Header } from './components/Header';
 import { HelpView } from './components/HelpView';
 import { HouseRulesView } from './components/HouseRulesView';
 import { LobbyView } from './components/LobbyView';
-import { MissingGameView } from './components/MissingGameView';
+import { FamilyGameView } from './components/FamilyGameView';
+import { FeedbackPanel } from './components/FeedbackPanel';
+import { FamilyId } from './game/familyEngine';
 import { OfflineBanner } from './components/PWAInstallControl';
 import { RulesReaderView } from './components/RulesReaderView';
 import {
@@ -49,10 +51,6 @@ import {
   DEFAULT_SETTINGS,
   SettingsView,
 } from './components/SettingsView';
-
-function isRecordOfStrings(val: unknown): val is Record<string, string> {
-  return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
-}
 
 export default function App() {
   const storageOk = isStorageAvailable();
@@ -90,15 +88,7 @@ export default function App() {
     return res.value;
   });
 
-  const [ruleNotes, setRuleNotes] = useState<Record<string, string>>(() => {
-    const res = safeReadJSON<Record<string, string>>(
-      STORAGE_KEYS.gameRuleNotes,
-      {},
-      isRecordOfStrings
-    );
-    return res.value;
-  });
-
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [route, setRoute] = useState<AppRoute>({ view: 'home' });
   const [confirmResetModal, setConfirmResetModal] = useState(false);
   const recordedGameIdsRef = useRef<Set<string>>(new Set());
@@ -127,10 +117,6 @@ export default function App() {
   useEffect(() => {
     safeWriteJSON(STORAGE_KEYS.digitalHistory, digitalHistory);
   }, [digitalHistory]);
-
-  useEffect(() => {
-    safeWriteJSON(STORAGE_KEYS.gameRuleNotes, ruleNotes);
-  }, [ruleNotes]);
 
   // Save completed digital games to history exactly once
   useEffect(() => {
@@ -295,6 +281,8 @@ export default function App() {
     [activeGame, openFreshSetup]
   );
 
+  useEffect(() => { setFeedbackOpen(false); }, [route]);
+  const currentGameId = route.view === 'auction-table' ? 'auction-120s' : route.view === 'game-rules-missing' ? route.gameId as GameId : null;
   const hasLiveGame = Boolean(
     activeGame && activeGame.phase !== 'setup' && activeGame.phase !== 'game_over'
   );
@@ -316,6 +304,8 @@ export default function App() {
         onStartNewGame={requestNewGame}
       />
 
+      {currentGameId && <div className="max-w-7xl w-full mx-auto px-4 pt-3 flex justify-end"><button type="button" onClick={()=>setFeedbackOpen(v=>!v)} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]" aria-expanded={feedbackOpen}>{feedbackOpen?'Close feedback':'Leave game feedback'}</button></div>}
+      {currentGameId && feedbackOpen && <FeedbackPanel key={currentGameId} gameId={currentGameId} onClose={()=>setFeedbackOpen(false)}/>}
       {confirmResetModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
@@ -378,14 +368,8 @@ export default function App() {
       )}
 
       {route.view === 'game-rules-missing' && (
-        <MissingGameView
-          gameId={route.gameId as GameId}
-          savedNote={ruleNotes[route.gameId] ?? ''}
-          onSaveNote={(id, note) =>
-            setRuleNotes((prev) => ({ ...prev, [id]: note }))
-          }
-          onBackHome={() => setRoute({ view: 'home' })}
-        />
+        <FamilyGameView key={route.gameId} gameId={route.gameId as FamilyId}
+          onBackHome={() => setRoute({ view: 'home' })} />
       )}
 
       {route.view === 'rules' && <RulesReaderView />}

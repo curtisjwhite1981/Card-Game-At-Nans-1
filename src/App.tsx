@@ -22,6 +22,8 @@ import {
   StockShortagePolicy,
 } from './game/auction120s/types';
 import { GameId } from './game/types';
+import { GAME_REGISTRY } from './game/registry';
+import { normalizePlayerNames } from './game/playerNames';
 import { playSoftCue } from './game/sound';
 import {
   isStorageAvailable,
@@ -62,7 +64,7 @@ export default function App() {
 
   const [settings, setSettings] = useState<AppSettings>(() => {
     const res = safeReadJSON<AppSettings>(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
-    return { ...DEFAULT_SETTINGS, ...res.value };
+    return { ...DEFAULT_SETTINGS, ...res.value, playerNames: normalizePlayerNames(res.value?.playerNames) };
   });
 
   const [activeGame, setActiveGame] = useState<AuctionGameState | null>(() => {
@@ -90,6 +92,8 @@ export default function App() {
 
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [route, setRoute] = useState<AppRoute>({ view: 'home' });
+  const [lastGameId,setLastGameId]=useState<GameId|null>(()=>safeReadJSON<GameId|null>('nans.lastGame.v1',null,(v):v is GameId|null=>v===null||GAME_REGISTRY.some(g=>g.id===v)).value);
+  const playerNames=normalizePlayerNames(settings.playerNames);
   const [confirmResetModal, setConfirmResetModal] = useState(false);
   const recordedGameIdsRef = useRef<Set<string>>(new Set());
 
@@ -232,7 +236,7 @@ export default function App() {
       rules: savedRules,
       mode: settings.defaultMode,
       difficulty: settings.defaultDifficulty,
-      playerNames: settings.playerNames,
+      playerNames: normalizePlayerNames(settings.playerNames),
       teamNames: settings.teamNames,
     });
     setActiveGame(setupState);
@@ -254,7 +258,7 @@ export default function App() {
         rules: updatedRules,
         mode: opts.mode,
         difficulty: opts.difficulty,
-        playerNames: settings.playerNames,
+        playerNames: normalizePlayerNames(settings.playerNames),
         teamNames: settings.teamNames,
       });
       const started = applyAuctionAction(fresh, { type: 'START_DEAL' });
@@ -269,7 +273,7 @@ export default function App() {
   const handleOpenGame = useCallback(
     (gameId: GameId) => {
       if (gameId === 'auction-120s') {
-        if (activeGame && activeGame.phase !== 'setup') {
+        if (activeGame) {
           setRoute({ view: 'auction-table' });
         } else {
           openFreshSetup();
@@ -282,7 +286,9 @@ export default function App() {
   );
 
   useEffect(() => { setFeedbackOpen(false); }, [route]);
+  useEffect(()=>{const updated=normalizePlayerNames(settings.playerNames);setActiveGame(old=>old&&old.playerNames.join('|')!==updated.join('|')?{...old,playerNames:updated}:old);},[settings.playerNames]);
   const currentGameId = route.view === 'auction-table' ? 'auction-120s' : route.view === 'game-rules-missing' ? route.gameId as GameId : null;
+  useEffect(()=>{if(currentGameId){setLastGameId(currentGameId);safeWriteJSON('nans.lastGame.v1',currentGameId);}},[currentGameId]);
   const hasLiveGame = Boolean(
     activeGame && activeGame.phase !== 'setup' && activeGame.phase !== 'game_over'
   );
@@ -299,12 +305,12 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F6EFE2] text-[#241913]">
       <Header
         route={route}
-        hasActiveGame={hasLiveGame}
+        lastGameId={lastGameId}
         onNavigate={setRoute}
-        onStartNewGame={requestNewGame}
+        onReturnGame={()=>lastGameId&&handleOpenGame(lastGameId)}
       />
 
-      {currentGameId && <div className="max-w-7xl w-full mx-auto px-4 pt-3 flex justify-end"><button type="button" onClick={()=>setFeedbackOpen(v=>!v)} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]" aria-expanded={feedbackOpen}>{feedbackOpen?'Close feedback':'Leave game feedback'}</button></div>}
+      {currentGameId && <div className="max-w-7xl w-full mx-auto px-4 pt-3 flex flex-wrap justify-end gap-2">{currentGameId==='auction-120s'&&<><button type="button" onClick={()=>setRoute({view:'rules'})} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]">120s rules</button><button type="button" onClick={()=>setRoute({view:'house-rules'})} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]">120s house rules</button><button type="button" onClick={()=>setRoute({view:'settings'})} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]">Player names</button></>}<button type="button" onClick={()=>setFeedbackOpen(v=>!v)} className="touch-target px-4 py-2 rounded-lg border border-[#1B3B2B]/30 bg-[#FCF8EE] font-semibold text-sm text-[#1B3B2B]" aria-expanded={feedbackOpen}>{feedbackOpen?'Close feedback':'Leave game feedback'}</button></div>}
       {currentGameId && feedbackOpen && <FeedbackPanel key={currentGameId} gameId={currentGameId} onClose={()=>setFeedbackOpen(false)}/>}
       {confirmResetModal && (
         <div
@@ -351,7 +357,6 @@ export default function App() {
           onResumeAuction={() => setRoute({ view: 'auction-table' })}
           onOpenNewAuction={requestNewGame}
           onOpenScorePad={() => setRoute({ view: 'scores' })}
-          onOpenRules={() => setRoute({ view: 'rules' })}
         />
       )}
 
@@ -368,19 +373,19 @@ export default function App() {
       )}
 
       {route.view === 'game-rules-missing' && (
-        <FamilyGameView key={route.gameId} gameId={route.gameId as FamilyId}
+        <FamilyGameView key={route.gameId} gameId={route.gameId as FamilyId} playerNames={playerNames} onOpenSettings={()=>setRoute({view:'settings'})}
           onBackHome={() => setRoute({ view: 'home' })} />
       )}
 
-      {route.view === 'rules' && <RulesReaderView />}
+      {route.view === 'rules' && <><div className="max-w-4xl w-full mx-auto px-4 pt-3"><button className="touch-target text-[#1B3B2B] font-semibold underline" onClick={()=>handleOpenGame('auction-120s')}>← Return to Auction 120s</button></div><RulesReaderView /></>}
 
       {route.view === 'house-rules' && (
-        <HouseRulesView
+        <><div className="max-w-4xl w-full mx-auto px-4 pt-3"><button className="touch-target text-[#1B3B2B] font-semibold underline" onClick={()=>handleOpenGame('auction-120s')}>← Return to Auction 120s</button></div><HouseRulesView
           rules={savedRules}
           hasActiveGame={hasLiveGame}
           onChangeRules={setSavedRules}
           onResetDefaults={() => setSavedRules({ ...DEFAULT_HOUSE_RULES })}
-        />
+        /></>
       )}
 
       {route.view === 'scores' && (

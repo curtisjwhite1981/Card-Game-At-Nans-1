@@ -1,10 +1,10 @@
-# 04 Card Game At Nans
+# Card Game At Nans
 
 A warm, offline-ready family card-game collection set around a 1960s–1980s Newfoundland kitchen table.
 
 ## Display Name & Emblem
 
-- Exact app display name: **04 Card Game At Nans**
+- Exact app display name: **Card Game At Nans**
 - App emblem: a fan of the five highest cards **when spades are trump** (`5♠`, `J♠`, `A♥`, `A♠`, `K♠`, strongest first). The third card is intentionally the red Ace of Hearts.
 
 ## Included Games
@@ -52,3 +52,7 @@ This project is an installable Progressive Web App (PWA) with `manifest`, SVG/PN
 ## Earlier repository work
 
 This is the active AI Studio repository. The earlier six-game rules and score-pad app is preserved unchanged in [previous-app/](previous-app/), alongside the newer React app. The rule documents have been ported into the new React family playtest screens. Original build prompts and rules are in [docs/](docs/); complete history and the pending pull-request record are backed up under [docs/migration/](docs/migration/). See [MIGRATION.md](MIGRATION.md) for locations and restore instructions.
+
+## Table playtest preferences
+
+All games offer automatic hand organization (rank or suit, plus trump in trick games) and manual left/right arrangement. Player names are editable in Settings; new defaults are You, Marg, Alan and Player 4. Game rules are reached from each game, and Return to game resumes the most recently opened table. Bitch displays public collections as face-up cards, clear draw/meld/discard prompts, and collected minus held points including negative hand and cumulative totals.

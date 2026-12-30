@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ArrowLeft } from 'lucide-react';
+import { GameId } from '../game/types';
+import { getGameById } from '../game/registry';
 
 export type AppRoute =
   | { view: 'home' }
@@ -13,146 +15,27 @@ export type AppRoute =
 
 interface HeaderProps {
   route: AppRoute;
-  hasActiveGame: boolean;
+  lastGameId: GameId|null;
   onNavigate: (next: AppRoute) => void;
-  onStartNewGame: () => void;
+  onReturnGame: () => void;
 }
-
-export const Header: React.FC<HeaderProps> = ({
-  route,
-  hasActiveGame,
-  onNavigate,
-  onStartNewGame,
-}) => {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const navItems: { label: string; route: AppRoute; active: boolean }[] = [
-    { label: 'Home', route: { view: 'home' }, active: route.view === 'home' },
-    { label: 'Rules', route: { view: 'rules' }, active: route.view === 'rules' },
-    { label: 'House rules', route: { view: 'house-rules' }, active: route.view === 'house-rules' },
-    { label: 'Scores', route: { view: 'scores' }, active: route.view === 'scores' },
-    { label: 'Help', route: { view: 'help' }, active: route.view === 'help' },
-    { label: 'Settings', route: { view: 'settings' }, active: route.view === 'settings' },
-  ];
-
-  const handleNav = (target: AppRoute) => {
-    setMenuOpen(false);
-    onNavigate(target);
-  };
-
-  return (
-    <header className="sticky top-0 z-30 bg-[#FCF8EE]/95 backdrop-blur-sm border-b border-[#3B261B]/15">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-        {/* Zone 1: Exact display name wordmark */}
-        <button
-          type="button"
-          onClick={() => handleNav({ view: 'home' })}
-          className="font-display font-bold text-lg sm:text-xl text-[#1B3B2B] tracking-tight whitespace-nowrap shrink-0 hover:opacity-85 transition-opacity touch-target inline-flex items-center"
-        >
-          04 Card Game At Nans
-        </button>
-
-        {/* Zone 2: Clean single-line text nav links (desktop/landscape iPad) */}
-        <nav
-          aria-label="Primary"
-          className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#5D4A3C]"
-        >
-          {navItems.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => handleNav(item.route)}
-              aria-current={item.active ? 'page' : undefined}
-              className={`whitespace-nowrap shrink-0 py-2 border-b-2 transition-colors ${
-                item.active
-                  ? 'border-[#1B3B2B] text-[#1B3B2B] font-semibold'
-                  : 'border-transparent hover:text-[#241913] hover:border-[#3B261B]/25'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-
-        {/* Zone 3: Primary action + mobile menu button */}
-        <div className="flex items-center gap-2 shrink-0">
-          {hasActiveGame && route.view !== 'auction-table' ? (
-            <button
-              type="button"
-              onClick={() => handleNav({ view: 'auction-table' })}
-              className="touch-target px-4 py-2 rounded-lg bg-[#1B3B2B] text-[#F6EFE2] text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#28523D] transition-colors"
-            >
-              Resume
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onStartNewGame();
-              }}
-              className="touch-target hidden sm:inline-flex items-center px-4 py-2 rounded-lg bg-[#1B3B2B] text-[#F6EFE2] text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#28523D] transition-colors"
-            >
-              New game
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="touch-target lg:hidden inline-flex items-center justify-center rounded-lg border border-[#3B261B]/20 text-[#241913] hover:bg-[#EFE4CE]"
-          >
-            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Responsive mobile/portrait-iPad menu */}
-      {menuOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          className="lg:hidden border-t border-[#3B261B]/12 bg-[#FCF8EE] px-4 py-3 space-y-1 shadow-md"
-        >
-          {navItems.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => handleNav(item.route)}
-              aria-current={item.active ? 'page' : undefined}
-              className={`touch-target w-full text-left px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
-                item.active
-                  ? 'bg-[#1B3B2B]/10 text-[#1B3B2B] font-semibold'
-                  : 'text-[#241913] hover:bg-[#EFE4CE]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-          <div className="pt-2 border-t border-[#3B261B]/12 flex gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onStartNewGame();
-              }}
-              className="touch-target flex-1 rounded-lg bg-[#1B3B2B] text-[#F6EFE2] text-sm font-semibold px-4 py-2.5 hover:bg-[#28523D]"
-            >
-              New game
-            </button>
-            {hasActiveGame && (
-              <button
-                type="button"
-                onClick={() => handleNav({ view: 'auction-table' })}
-                className="touch-target flex-1 rounded-lg border border-[#1B3B2B] text-[#1B3B2B] text-sm font-semibold px-4 py-2.5 hover:bg-[#1B3B2B]/5"
-              >
-                Resume
-              </button>
-            )}
-          </div>
-        </nav>
-      )}
-    </header>
-  );
+export const Header: React.FC<HeaderProps> = ({route,lastGameId,onNavigate,onReturnGame}) => {
+ const [menuOpen,setMenuOpen]=useState(false);
+ const navItems:{label:string;route:AppRoute}[]=[{label:'Home',route:{view:'home'}},{label:'Scores',route:{view:'scores'}},{label:'Help',route:{view:'help'}},{label:'Settings',route:{view:'settings'}}];
+ const playing=route.view==='auction-table'||route.view==='game-rules-missing';
+ const handleNav=(target:AppRoute)=>{setMenuOpen(false);onNavigate(target);};
+ return <header className="sticky top-0 z-30 bg-[#FCF8EE]/95 backdrop-blur-sm border-b border-[#3B261B]/15">
+  <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 flex items-center justify-between gap-2 sm:gap-6">
+   <button type="button" onClick={()=>handleNav({view:'home'})} className="font-display font-bold text-base sm:text-xl leading-tight text-[#1B3B2B] tracking-tight text-left touch-target">Card Game At Nans</button>
+   <nav aria-label="Primary" className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#5D4A3C]">
+    {navItems.map(item=><button type="button" key={item.label} onClick={()=>handleNav(item.route)} aria-current={route.view===item.route.view?'page':undefined} className={'whitespace-nowrap py-2 border-b-2 '+(route.view===item.route.view?'border-[#1B3B2B] text-[#1B3B2B] font-semibold':'border-transparent hover:text-[#241913]')}>{item.label}</button>)}
+   </nav>
+   <div className="flex items-center gap-2 shrink-0">
+    {!playing&&lastGameId&&<button type="button" onClick={()=>{setMenuOpen(false);onReturnGame();}} className="touch-target px-3 sm:px-4 py-2 rounded-lg bg-[#1B3B2B] text-[#F6EFE2] text-sm font-semibold hover:bg-[#28523D]" title={'Return to '+getGameById(lastGameId).name}><ArrowLeft className="inline w-4 h-4 mr-1"/><span className="hidden sm:inline">Return to {getGameById(lastGameId).name}</span><span className="sm:hidden">Return to game</span></button>}
+    {playing&&<button type="button" onClick={()=>handleNav({view:'home'})} className="touch-target px-3 py-2 rounded-lg border border-[#1B3B2B]/25 text-[#1B3B2B] text-sm font-semibold">Games</button>}
+    <button type="button" onClick={()=>setMenuOpen(v=>!v)} aria-expanded={menuOpen} aria-label={menuOpen?'Close navigation menu':'Open navigation menu'} className="touch-target lg:hidden inline-flex items-center justify-center rounded-lg border border-[#3B261B]/20 text-[#241913]">{menuOpen?<X className="w-5 h-5"/>:<Menu className="w-5 h-5"/>}</button>
+   </div>
+  </div>
+  {menuOpen&&<nav aria-label="Mobile navigation" className="lg:hidden border-t border-[#3B261B]/12 bg-[#FCF8EE] px-4 py-3 space-y-1 shadow-md">{navItems.map(item=><button key={item.label} type="button" onClick={()=>handleNav(item.route)} aria-current={route.view===item.route.view?'page':undefined} className="touch-target w-full text-left px-3 py-2.5 rounded-lg text-base font-medium hover:bg-[#EFE4CE]">{item.label}</button>)}</nav>}
+ </header>;
 };

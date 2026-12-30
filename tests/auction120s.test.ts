@@ -43,7 +43,7 @@ function test(name: string, fn: () => void) {
   }
 }
 
-console.log('Running 04 Card Game At Nans acceptance tests...\n');
+console.log('Running Card Game At Nans acceptance tests...\n');
 
 test('Registry lists all 6 games in exact order; all games playable', () => {
   assert.deepEqual(

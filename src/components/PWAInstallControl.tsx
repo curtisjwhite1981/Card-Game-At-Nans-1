@@ -68,7 +68,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
                 </button>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-[#5D4A3C]">
-                04 Card Game At Nans is a web app you can save right on your iPad or iPhone home
+                Card Game At Nans is a web app you can save right on your iPad or iPhone home
                 screen for full-screen offline play. It is not an App Store download.
               </p>
               <ol className="mt-4 space-y-2.5 text-sm leading-relaxed list-decimal list-inside">
@@ -79,7 +79,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
                   Scroll down and choose <strong>Add to Home Screen</strong>.
                 </li>
                 <li>
-                  Confirm the name <strong>04 Card Game At Nans</strong> and tap{' '}
+                  Confirm the name <strong>Card Game At Nans</strong> and tap{' '}
                   <strong>Add</strong>.
                 </li>
               </ol>

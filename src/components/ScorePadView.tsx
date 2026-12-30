@@ -198,7 +198,7 @@ export const ScorePadView: React.FC<ScorePadViewProps> = ({
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <header className="pb-6 border-b border-[#3B261B]/15 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-sm text-[#5D4A3C]">04 Card Game At Nans · Saved offline</p>
+            <p className="text-sm text-[#5D4A3C]">Card Game At Nans · Saved offline</p>
             <h1 className="mt-1 font-display text-3xl sm:text-4xl font-semibold text-[#241913]">
               Score pad &amp; history
             </h1>

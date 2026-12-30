@@ -1,3 +1,4 @@
+import { DEFAULT_PLAYER_NAMES } from '../playerNames';
 import { PlayingCard, Suit } from '../types';
 import {
   compareTrumps,
@@ -57,7 +58,7 @@ export function createInitialGameState(opts: CreateGameOptions): AuctionGameStat
     rules: rulesCopy,
     mode: opts.mode ?? 'solo_vs_bots',
     difficulty: opts.difficulty ?? 'standard',
-    playerNames: opts.playerNames ?? ['You (South)', 'West', 'Partner (North)', 'East'],
+    playerNames: opts.playerNames ?? [...DEFAULT_PLAYER_NAMES],
     teamNames: opts.teamNames ?? ['Us (South & North)', 'Them (West & East)'],
     seed,
     rngState: seed,

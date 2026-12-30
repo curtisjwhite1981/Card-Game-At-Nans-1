@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { BotDifficulty, PlayMode } from '../game/auction120s/types';
 import { PWAInstallButton } from './PWAInstallControl';
+import { DEFAULT_PLAYER_NAMES } from '../game/playerNames';
 
 export interface AppSettings {
   soundEnabled: boolean;
@@ -15,7 +16,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   soundEnabled: false, // Silent by default as required
   defaultDifficulty: 'standard',
   defaultMode: 'solo_vs_bots',
-  playerNames: ['You (South)', 'West', 'Partner (North)', 'East'],
+  playerNames: [...DEFAULT_PLAYER_NAMES],
   teamNames: ['Us', 'Them'],
 };
 
@@ -40,7 +41,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     <main className="min-h-[calc(100vh-4rem)] beadboard-surface py-8 sm:py-12">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <header className="pb-6 border-b border-[#3B261B]/15">
-          <p className="text-sm text-[#5D4A3C]">04 Card Game At Nans</p>
+          <p className="text-sm text-[#5D4A3C]">Card Game At Nans</p>
           <h1 className="mt-1 font-display text-3xl sm:text-4xl font-semibold text-[#241913]">
             Settings
           </h1>
@@ -65,7 +66,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="block">
-                <span className="block text-sm font-semibold text-[#241913]">Default play mode</span>
+                <span className="block text-sm font-semibold text-[#241913]">Auction 120s play mode</span>
                 <select
                   value={settings.defaultMode}
                   onChange={(e) =>
@@ -80,7 +81,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
               <label className="block">
                 <span className="block text-sm font-semibold text-[#241913]">
-                  Computer player style
+                  Auction 120s computer player style
                 </span>
                 <select
                   value={settings.defaultDifficulty}
@@ -99,6 +100,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </label>
             </div>
 
+            <section className="pt-3 border-t border-[#3B261B]/10">
+              <div className="flex flex-wrap justify-between items-center mb-3 gap-2"><h3 className="font-display font-semibold text-lg">Player names</h3><button type="button" className="touch-target text-sm underline" onClick={()=>onUpdateSettings({...settings, playerNames:[...DEFAULT_PLAYER_NAMES]})}>Restore default names</button></div>
+              <p className="text-xs text-[#5D4A3C] mb-3">Names are used at every table. Enter your own name and customize each computer player.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {([0,1,2,3] as const).map(i=><label key={i} className="block"><span className="text-xs font-semibold">{i===0?'Your name':'Player '+(i+1)}</span>
+                  <input type="text" maxLength={40} value={settings.playerNames[i]} placeholder={DEFAULT_PLAYER_NAMES[i]} onChange={e=>{const names=[...settings.playerNames] as AppSettings['playerNames'];names[i]=e.target.value;onUpdateSettings({...settings,playerNames:names});}} className="touch-target mt-1 w-full rounded-lg border border-[#3B261B]/25 bg-[#FFFDF8] px-3 py-2 text-sm"/>
+                </label>)}
+              </div>
+            </section>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               {([0, 1] as const).map((t) => (
                 <label key={t} className="block">
@@ -149,7 +159,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               Install on this device
             </h2>
             <p className="text-sm text-[#5D4A3C] leading-relaxed">
-              04 Card Game At Nans installs directly from your browser as a home-screen web app so
+              Card Game At Nans installs directly from your browser as a home-screen web app so
               you can play offline after the first load. It is not distributed through the App Store.
             </p>
             <div className="pt-1">

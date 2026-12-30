@@ -25,7 +25,7 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: '04 Card Game At Nans',
+          name: 'Card Game At Nans',
           short_name: 'Nans Cards',
           description:
             'A warm Newfoundland kitchen table card-game collection featuring Auction 120s, house rules, manual score pad, and offline play.',

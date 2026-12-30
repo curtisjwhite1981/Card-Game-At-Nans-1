@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, BookOpen, Calculator, Play } from 'lucide-react';
+import { ArrowRight, Calculator, Play } from 'lucide-react';
 import { GAME_REGISTRY } from '../game/registry';
 import { GameId, SUIT_META } from '../game/types';
 import { AuctionGameState } from '../game/auction120s/types';
@@ -15,7 +15,6 @@ interface LobbyViewProps {
   onResumeAuction: () => void;
   onOpenNewAuction: () => void;
   onOpenScorePad: () => void;
-  onOpenRules: () => void;
 }
 
 export const LobbyView: React.FC<LobbyViewProps> = ({
@@ -24,7 +23,6 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
   onResumeAuction,
   onOpenNewAuction,
   onOpenScorePad,
-  onOpenRules,
 }) => {
   const canResume = activeGame && activeGame.phase !== 'setup';
 
@@ -54,7 +52,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 <AppEmblem className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl shadow-lg shrink-0" />
                 <div className="text-sm text-[#E9DCC3] leading-snug">
                   <p className="font-semibold tracking-wide text-[#F6EFE2]">
-                    04 Card Game At Nans
+                    Card Game At Nans
                   </p>
                   <p className="text-[#D8C7A8]">
                     Family card-game collection · Offline kitchen table
@@ -159,14 +157,6 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               Select any game to play. The five newer games are family playtests with provisional rules.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onOpenRules}
-            className="touch-target inline-flex items-center gap-2 text-sm font-semibold text-[#1B3B2B] hover:underline whitespace-nowrap shrink-0"
-          >
-            <BookOpen className="w-4 h-4" aria-hidden="true" />
-            Read Auction 120s rules
-          </button>
         </div>
 
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -239,7 +229,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
         {/* Clean footer note */}
         <footer className="mt-14 pt-6 border-t border-[#3B261B]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#5D4A3C]">
           <p>
-            04 Card Game At Nans · No accounts, ads, tracking, or wagering. Progress saves locally on
+            Card Game At Nans · No accounts, ads, tracking, or wagering. Progress saves locally on
             this device.
           </p>
           <p>Quiet by default · Works offline after first load</p>

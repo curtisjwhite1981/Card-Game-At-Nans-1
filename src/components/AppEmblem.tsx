@@ -16,7 +16,7 @@ export const AppEmblem: React.FC<AppEmblemProps> = ({ className = 'w-12 h-12' })
       viewBox="0 0 160 160"
       className={className}
       role="img"
-      aria-label="04 Card Game At Nans emblem: 5 of Spades, Jack of Spades, Ace of Hearts, Ace of Spades, and King of Spades"
+      aria-label="Card Game At Nans emblem: 5 of Spades, Jack of Spades, Ace of Hearts, Ace of Spades, and King of Spades"
     >
       <defs>
         <path

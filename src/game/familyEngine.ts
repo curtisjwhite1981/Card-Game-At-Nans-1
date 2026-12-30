@@ -1,4 +1,5 @@
 import { createAuctionDeck, compareCardsInHand, effectiveSuit, isTrumpCard, trumpRankIndex } from './auction120s/cards';
+import { DEFAULT_PLAYER_NAMES, PlayerNames } from './playerNames';
 import { GameId, Rank, Suit, SUIT_ORDER, RANK_NAMES } from './types';
 
 export type FamilyId = Exclude<GameId, 'auction-120s'>;
@@ -7,13 +8,14 @@ export type Action = {type:'play'|'draw'|'pass'|'knock'|'roll'|'meld'|'pile'|'di
 type Trick = {seat:number;card:Card};
 type Meld = {rank:Card['rank']; cards:Card[]};
 export type FamilyState = {
-  game:FamilyId; turn:number; dealer:number; round:number; hands:Card[][]; stock:Card[]; discards:Card[];
+  game:FamilyId; playerNames?:PlayerNames; turn:number; dealer:number; round:number; hands:Card[][]; stock:Card[]; discards:Card[];
   scores:number[]; levels:number[]; marks:number[]; freeLife:number|null; trump:Suit; calledSuit:Suit;
   wildLead:boolean; penalty:number; passes:number; drawn:boolean; phase:'play'|'round-end'|'game-over';
   winner:number|null; message:string; trick:Trick[]; lastTrick:Trick[]; bestTrump:Trick|null; trickCounts:number[];
   melds:Meld[][]; opened:boolean[]; knocked:number|null; lastTurns:number; firstTurn:boolean; revealed:boolean;
 };
-export const NAMES=['You','Nan','Pop','Aunt Mary'];
+export const NAMES=DEFAULT_PLAYER_NAMES;
+const names=(s:FamilyState)=>s.playerNames??NAMES;
 const ranks=Object.keys(RANK_NAMES) as Rank[];
 const n=4;
 export function shuffle<T>(cards:T[]):T[]{const a=[...cards]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -38,10 +40,10 @@ function freshRound(s:FamilyState):FamilyState{
  for(let i=0;i<handSize;i++)for(let j=1;j<=n;j++){const p=next(t.dealer,j);if(alive(t,p)&&(g!=='crazy-8-countdowns'||i<t.levels[p]))t.hands[p].push(t.stock.pop()!);}
  if(g==='45s'){const c=t.stock.pop()!; t.discards=[c];t.trump=c.suit;}
  else {let c=t.stock.pop()!;if(crazy(g)){while(c.rank==='8'||(countdown(g)&&['2','J'].includes(c.rank))){t.stock.unshift(c);c=t.stock.pop()!;}}t.discards=[c];t.calledSuit=c.suit;}
- t.message=NAMES[t.turn]+' to play.';
+ t.message=names(t)[t.turn]+' to play.';
  return t;
 }
-export function newFamilyGame(game:FamilyId):FamilyState{return freshRound({game, dealer:3,round:1,scores:[0,0,0,0],levels:[8,8,8,8],marks:[0,0,0,0],freeLife:null,trump:'spades',calledSuit:'spades'} as FamilyState);}
+export function newFamilyGame(game:FamilyId,playerNames:PlayerNames=[...DEFAULT_PLAYER_NAMES]):FamilyState{return freshRound({game,playerNames, dealer:3,round:1,scores:[0,0,0,0],levels:[8,8,8,8],marks:[0,0,0,0],freeLife:null,trump:'spades',calledSuit:'spades'} as FamilyState);}
 function legal45(s:FamilyState,p:number,c:Card):boolean{
  if(!s.trick.length)return true;
  const hand=s.hands[p] as import('./types').PlayingCard[],card=c as import('./types').PlayingCard;
@@ -65,19 +67,20 @@ export function scatValue(cards:Card[]):number{
 }
 export function bitchValue(c:Card):number{return c.rank==='Joker'?50:c.rank==='Q'&&c.suit==='spades'?100:c.rank==='2'?25:c.rank==='A'?20:['10','J','Q','K'].includes(c.rank)?10:5;}
 function crazyValue(c:Card){return c.rank==='8'?50:c.rank==='A'?1:['J','Q','K'].includes(c.rank)?10:Number(c.rank);}
-function endCrazy(s:FamilyState){s.hands.forEach((h,p)=>s.scores[p]+=h.reduce((a,c)=>a+crazyValue(c),0));const min=Math.min(...s.scores);const winners=s.scores.map((x,p)=>x===min?p:-1).filter(p=>p>=0);if(Math.max(...s.scores)>=100&&winners.length===1)finish(s,winners[0],NAMES[winners[0]]+' wins with the lowest score.');else roundEnd(s,'Hand finished. Remaining-card points added.');}
-function endBitch(s:FamilyState){s.hands.forEach((h,p)=>s.scores[p]+=s.melds[p].flatMap(m=>m.cards).reduce((a,c)=>a+bitchValue(c),0)-h.reduce((a,c)=>a+bitchValue(c),0));const max=Math.max(...s.scores);const w=s.scores.indexOf(max);if(max>=2000&&s.scores.filter(x=>x===max).length===1)finish(s,w,NAMES[w]+' wins with '+max+' points.');else roundEnd(s,'Hand finished. Laid points minus cards held.');}
+function endCrazy(s:FamilyState){s.hands.forEach((h,p)=>s.scores[p]+=h.reduce((a,c)=>a+crazyValue(c),0));const min=Math.min(...s.scores);const winners=s.scores.map((x,p)=>x===min?p:-1).filter(p=>p>=0);if(Math.max(...s.scores)>=100&&winners.length===1)finish(s,winners[0],names(s)[winners[0]]+' wins with the lowest score.');else roundEnd(s,'Hand finished. Remaining-card points added.');}
+export function bitchScore(s:FamilyState,p:number){const collected=s.melds[p].flatMap(m=>m.cards).reduce((a,c)=>a+bitchValue(c),0),held=s.hands[p].reduce((a,c)=>a+bitchValue(c),0);return {collected,held,net:collected-held};}
+function endBitch(s:FamilyState){s.hands.forEach((_,p)=>s.scores[p]+=bitchScore(s,p).net);const max=Math.max(...s.scores);const w=s.scores.indexOf(max);if(max>=2000&&s.scores.filter(x=>x===max).length===1)finish(s,w,names(s)[w]+' wins with '+max+' points.');else roundEnd(s,'Hand finished. Laid points minus cards held.');}
 function mark(s:FamilyState,p:number,k:number){for(let i=0;i<k;i++){if(!alive(s,p))break;s.marks[p]++;if(s.marks[p]===5&&s.freeLife===null)s.freeLife=p;}}
 function endScat(s:FamilyState){const seats=[0,1,2,3].filter(p=>alive(s,p));const values=seats.map(p=>scatValue(s.hands[p]));s.revealed=true;const k=s.knocked;
  if(k!==null&&seats.filter(p=>p!==k).every(p=>scatValue(s.hands[p])>scatValue(s.hands[k])))mark(s,k,2);
  else {const low=Math.min(...values);for(const p of seats)if(scatValue(s.hands[p])===low)mark(s,p,1);}
- const remaining=seats.filter(p=>alive(s,p));const message=seats.map(p=>NAMES[p]+': '+scatValue(s.hands[p])).join(' · ');
- if(remaining.length===1)finish(s,remaining[0],message+' — '+NAMES[remaining[0]]+' wins!');
+ const remaining=seats.filter(p=>alive(s,p));const message=seats.map(p=>names(s)[p]+': '+scatValue(s.hands[p])).join(' · ');
+ if(remaining.length===1)finish(s,remaining[0],message+' — '+names(s)[remaining[0]]+' wins!');
  else if(!remaining.length){finish(s,-1,message+' — tied game.');}
  else roundEnd(s,message+' — marks recorded.');
 }
 function advanceScat(s:FamilyState){s.firstTurn=false;s.drawn=false;if(s.knocked!==null&&--s.lastTurns<=0){endScat(s);return;}s.turn=nextAlive(s,s.turn);}
-function finish45(s:FamilyState){s.scores[0]+=s.trickCounts[0]*5;s.scores[1]+=s.trickCounts[1]*5;if(s.bestTrump)s.scores[s.bestTrump.seat%2]+=5;const a=s.scores[0],b=s.scores[1];if(Math.max(a,b)>=45&&a!==b)finish(s,a>b?0:1,(a>b?'Your team':'Nan’s team')+' wins!');else roundEnd(s,'Five tricks scored; best trump bonus awarded.');}
+function finish45(s:FamilyState){s.scores[0]+=s.trickCounts[0]*5;s.scores[1]+=s.trickCounts[1]*5;if(s.bestTrump)s.scores[s.bestTrump.seat%2]+=5;const a=s.scores[0],b=s.scores[1];if(Math.max(a,b)>=45&&a!==b)finish(s,a>b?0:1,(a>b?names(s)[0]+' & '+names(s)[2]:names(s)[1]+' & '+names(s)[3])+' wins!');else roundEnd(s,'Five tricks scored; best trump bonus awarded.');}
 export function canPile(s:FamilyState,p:number){const c=top(s);return s.game==='bitch'&&!s.drawn&&s.opened[p]&&s.discards.length>=3&&!!c&&c.rank!=='Joker'&&c.rank!=='2'&&!s.melds[p].some(m=>m.rank===c.rank)&&s.hands[p].filter(x=>x.rank===c.rank).length>=2;}
 function meldChoice(s:FamilyState,p:number,ids:string[]):{rank:Card['rank'];cards:Card[];existing?:Meld}|null{
  const unique=[...new Set(ids)];const cards=unique.map(id=>s.hands[p].find(c=>c.id===id));if(!cards.length||cards.some(c=>!c))return null;const cs=cards as Card[];
@@ -99,35 +102,35 @@ export function applyFamilyAction(state:FamilyState,a:Action):FamilyState {
  const c=s.hands[p].find(x=>x.id===a.id);
  if(crazy(g)){
    if(a.type==='draw'){
-     const amount=s.penalty||1;const got=drawCards(s,p,amount);s.message=NAMES[p]+' drew '+got+' card(s).';
+     const amount=s.penalty||1;const got=drawCards(s,p,amount);s.message=names(s)[p]+' drew '+got+' card(s).';
      if(s.penalty){s.penalty=0;s.turn=next(p);s.passes=0;}
      else if(!got){s.passes++;s.turn=next(p);if(s.passes>=n){if(countdown(g))return freshRound({...s,round:s.round+1,dealer:next(s.dealer)});endCrazy(s);}}else s.passes=0;
    }else if(a.type==='play'&&c&&legalPlay(s,p,c)){
      const isWild=wild(s,p,c);if(isWild&&!a.suit)return state;
      take(s,p,c.id);s.discards.push(c);s.wildLead=isWild;s.calledSuit=isWild?a.suit!:c.suit;s.passes=0;
      if(countdown(g)&&c.rank==='2')s.penalty+=c.suit==='spades'?4:2;
-     s.message=NAMES[p]+' played '+cardName(c)+(isWild?' — called '+s.calledSuit:'')+'.';
-     if(!s.hands[p].length){if(countdown(g)){s.levels[p]--;if(!s.levels[p]){finish(s,p,NAMES[p]+' counted down to zero!');return s;}const got=drawCards(s,p,s.levels[p]);if(got<s.levels[p])return freshRound({...s,round:s.round+1,dealer:next(s.dealer)});s.message+=' Down to '+s.levels[p]+'!';}else{endCrazy(s);return s;}}
+     s.message=names(s)[p]+' played '+cardName(c)+(isWild?' — called '+s.calledSuit:'')+'.';
+     if(!s.hands[p].length){if(countdown(g)){s.levels[p]--;if(!s.levels[p]){finish(s,p,names(s)[p]+' counted down to zero!');return s;}const got=drawCards(s,p,s.levels[p]);if(got<s.levels[p])return freshRound({...s,round:s.round+1,dealer:next(s.dealer)});s.message+=' Down to '+s.levels[p]+'!';}else{endCrazy(s);return s;}}
      else if(s.hands[p].length===1&&!a.called){drawCards(s,p,2);s.message+=' Missed last-card call: draw two.';}
      s.turn=next(p,countdown(g)&&c.rank==='J'?2:1);
    }else return state;
  }else if(g==='45s'){
    if(a.type!=='play'||!c||!legal45(s,p,c))return state;
-   take(s,p,c.id);s.trick.push({seat:p,card:c});s.message=NAMES[p]+' played '+cardName(c)+'.';
+   take(s,p,c.id);s.trick.push({seat:p,card:c});s.message=names(s)[p]+' played '+cardName(c)+'.';
    if(isTrumpCard(c as import('./types').PlayingCard,s.trump)&&(!s.bestTrump||trumpRankIndex(c as import('./types').PlayingCard,s.trump)<trumpRankIndex(s.bestTrump.card as import('./types').PlayingCard,s.trump)))s.bestTrump={seat:p,card:c};
-   if(s.trick.length===4){const led=effectiveSuit(s.trick[0].card as import('./types').PlayingCard,s.trump);const w=s.trick.reduce((best,x)=>compareCardsInHand(x.card as import('./types').PlayingCard,best.card as import('./types').PlayingCard,s.trump,led,false)>0?x:best);s.trickCounts[w.seat%2]++;s.lastTrick=s.trick;s.trick=[];s.turn=w.seat;s.message=NAMES[w.seat]+' won the trick.';if(!s.hands[p].length)finish45(s);}
+   if(s.trick.length===4){const led=effectiveSuit(s.trick[0].card as import('./types').PlayingCard,s.trump);const w=s.trick.reduce((best,x)=>compareCardsInHand(x.card as import('./types').PlayingCard,best.card as import('./types').PlayingCard,s.trump,led,false)>0?x:best);s.trickCounts[w.seat%2]++;s.lastTrick=s.trick;s.trick=[];s.turn=w.seat;s.message=names(s)[w.seat]+' won the trick.';if(!s.hands[p].length)finish45(s);}
    else s.turn=next(p);
  }else if(g==='scat'){
    if(a.type==='roll'&&s.firstTurn&&!s.drawn){endScat(s);}
-   else if(a.type==='knock'&&!s.drawn&&s.knocked===null){s.knocked=p;s.lastTurns=[0,1,2,3].filter(i=>alive(s,i)).length;s.message=NAMES[p]+' knocked. Everyone else gets one last turn.';advanceScat(s);}
-   else if((a.type==='draw'||a.type==='pile')&&!s.drawn){if(a.type==='pile'&&top(s))s.hands[p].push(s.discards.pop()!);else if(!drawCards(s,p,1)){endScat(s);return s;}s.drawn=true;s.message=NAMES[p]+' drew. Discard one.';}
-   else if(a.type==='discard'&&s.drawn&&c){take(s,p,c.id);s.discards.push(c);s.message=NAMES[p]+' discarded '+cardName(c)+'.';if(scatValue(s.hands[p])===31)endScat(s);else advanceScat(s);}
+   else if(a.type==='knock'&&!s.drawn&&s.knocked===null){s.knocked=p;s.lastTurns=[0,1,2,3].filter(i=>alive(s,i)).length;s.message=names(s)[p]+' knocked. Everyone else gets one last turn.';advanceScat(s);}
+   else if((a.type==='draw'||a.type==='pile')&&!s.drawn){if(a.type==='pile'&&top(s))s.hands[p].push(s.discards.pop()!);else if(!drawCards(s,p,1)){endScat(s);return s;}s.drawn=true;s.message=names(s)[p]+' drew. Discard one.';}
+   else if(a.type==='discard'&&s.drawn&&c){take(s,p,c.id);s.discards.push(c);s.message=names(s)[p]+' discarded '+cardName(c)+'.';if(scatValue(s.hands[p])===31)endScat(s);else advanceScat(s);}
    else return state;
  }else{
-   if(a.type==='draw'&&!s.drawn){if(!drawCards(s,p,1)){endBitch(s);return s;}s.drawn=true;s.message=NAMES[p]+' drew a card.';}
-   else if(a.type==='pile'&&canPile(s,p)){const card=s.discards.pop()!;const matches=s.hands[p].filter(x=>x.rank===card.rank).slice(0,2);matches.forEach(x=>take(s,p,x.id));s.melds[p].push({rank:card.rank,cards:[...matches,card]});s.hands[p].push(...s.discards);s.discards=[];s.drawn=true;s.message=NAMES[p]+' picked up the pile.';}
-   else if(a.type==='meld'&&s.drawn){const m=meldChoice(s,p,a.ids??[]);if(!m)return state;m.cards.forEach(x=>take(s,p,x.id));if(m.existing)m.existing.cards.push(...m.cards);else s.melds[p].push({rank:m.rank,cards:m.cards});s.opened[p]=true;s.message=NAMES[p]+' laid '+m.cards.length+' cards.';if(!s.hands[p].length)endBitch(s);}
-   else if(a.type==='discard'&&s.drawn&&c){take(s,p,c.id);s.discards.push(c);s.message=NAMES[p]+' discarded '+cardName(c)+'.';if(!s.hands[p].length)endBitch(s);else{s.turn=next(p);s.drawn=false;}}
+   if(a.type==='draw'&&!s.drawn){if(!drawCards(s,p,1)){endBitch(s);return s;}s.drawn=true;s.message=names(s)[p]+' drew a card.';}
+   else if(a.type==='pile'&&canPile(s,p)){const card=s.discards.pop()!;const matches=s.hands[p].filter(x=>x.rank===card.rank).slice(0,2);matches.forEach(x=>take(s,p,x.id));s.melds[p].push({rank:card.rank,cards:[...matches,card]});s.hands[p].push(...s.discards);s.discards=[];s.drawn=true;s.message=names(s)[p]+' picked up the pile.';}
+   else if(a.type==='meld'&&s.drawn){const m=meldChoice(s,p,a.ids??[]);if(!m)return state;m.cards.forEach(x=>take(s,p,x.id));if(m.existing)m.existing.cards.push(...m.cards);else s.melds[p].push({rank:m.rank,cards:m.cards});s.opened[p]=true;s.message=names(s)[p]+' laid '+m.cards.length+' cards.';if(!s.hands[p].length)endBitch(s);}
+   else if(a.type==='discard'&&s.drawn&&c){take(s,p,c.id);s.discards.push(c);s.message=names(s)[p]+' discarded '+cardName(c)+'.';if(!s.hands[p].length)endBitch(s);else{s.turn=next(p);s.drawn=false;}}
    else return state;
  }
  return s;

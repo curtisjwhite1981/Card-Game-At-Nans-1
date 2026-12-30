@@ -33,6 +33,7 @@ import {
 } from '../game/auction120s/types';
 import { cardLabel, Suit, SUIT_META } from '../game/types';
 import { CardBack, PlayingCardView, SuitPip } from './PlayingCard';
+import { HandOrderControls, useHandOrganizer } from './HandOrganizer';
 
 const TABLE_WOOD = '/src/assets/images/nans_table_wood_1798601100446.jpg';
 
@@ -99,10 +100,9 @@ export const AuctionTableView: React.FC<AuctionTableViewProps> = ({
     return { south, west, north, east };
   }, [viewerSeat]);
 
-  const sortedViewerHand = useMemo(
-    () => sortHandForDisplay(game.hands[viewerSeat], game.trump, game.rules.plainAcesHigh),
-    [game.hands, viewerSeat, game.trump, game.rules.plainAcesHigh]
-  );
+  const organizer = useHandOrganizer(game.hands[viewerSeat], 'auction-120s-'+viewerSeat, 'trump',
+    cards => sortHandForDisplay(cards, game.trump, game.rules.plainAcesHigh));
+  const sortedViewerHand = organizer.ordered;
 
   const legalPlayInfo = useMemo(() => {
     if (game.phase !== 'playing' || !game.trump) return null;
@@ -976,6 +976,7 @@ export const AuctionTableView: React.FC<AuctionTableViewProps> = ({
             )}
           </div>
 
+          <HandOrderControls organizer={organizer} dark />
           <div className="flex items-end justify-center flex-wrap gap-2 sm:gap-3 px-2 py-2">
             {sortedViewerHand.map((card) => {
               const isSelectable =
